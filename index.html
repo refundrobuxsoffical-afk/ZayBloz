@@ -1,414 +1,299 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Roblox Character Downloader</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZayBloz – Roblox character downloader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0b0b12; --bg2:#12121d; --card:#15151f; --line:#26263a;
-    --txt:#e9e9f2; --dim:#9a9ab0; --acc:#8b5cf6; --acc2:#22d3ee; --ok:#34d399; --err:#f87171;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; min-height:100vh; background:
-      radial-gradient(900px 500px at 12% -10%, rgba(139,92,246,.22), transparent 60%),
-      radial-gradient(700px 420px at 88% 0%, rgba(34,211,238,.14), transparent 60%),
-      var(--bg);
-    color:var(--txt); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:940px; margin:0 auto; padding:36px 20px 80px}
-  header{display:flex; align-items:center; gap:14px; margin-bottom:26px}
-  .logo{
-    width:44px;height:44px;border-radius:12px;flex:none;
-    background:linear-gradient(135deg,var(--acc),var(--acc2));
-    display:grid;place-items:center;font-weight:800;color:#0b0b12;font-size:20px;
-    box-shadow:0 8px 26px rgba(139,92,246,.35)
-  }
-  h1{font-size:clamp(20px,3.4vw,27px); margin:0; letter-spacing:-.4px}
-  header p{margin:2px 0 0; color:var(--dim); font-size:13.5px}
-  .card{
-    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)), var(--card);
-    border:1px solid var(--line); border-radius:18px; padding:22px;
-    box-shadow:0 24px 60px rgba(0,0,0,.45)
-  }
-  label{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--dim); margin-bottom:8px; font-weight:600}
-  .row{display:flex; gap:10px; flex-wrap:wrap}
-  .field{flex:1 1 260px; min-width:0}
-  input,select,button{font:inherit}
-  input[type=text], select{
-    width:100%; padding:13px 14px; border-radius:12px; background:#0d0d16;
-    border:1px solid var(--line); color:var(--txt); outline:none; transition:.18s
-  }
-  input[type=text]:focus, select:focus{border-color:var(--acc); box-shadow:0 0 0 4px rgba(139,92,246,.16)}
-  .btn{
-    padding:13px 20px; border-radius:12px; border:1px solid transparent; cursor:pointer;
-    font-weight:700; letter-spacing:.01em; transition:.18s; white-space:nowrap
-  }
-  .btn.primary{background:linear-gradient(135deg,var(--acc),#6d28d9); color:#fff; box-shadow:0 10px 26px rgba(139,92,246,.32)}
-  .btn.primary:hover{filter:brightness(1.12)}
-  .btn.ghost{background:#0d0d16; border-color:var(--line); color:var(--txt)}
-  .btn.ghost:hover{border-color:var(--acc)}
-  .btn:disabled{opacity:.5; cursor:not-allowed; filter:none}
-  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px}
-  @media(max-width:620px){.grid2{grid-template-columns:1fr}}
-  .log{
-    margin-top:16px; background:#08080e; border:1px solid var(--line); border-radius:12px;
-    padding:12px 14px; font:12.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;
-    color:var(--dim); max-height:190px; overflow:auto; display:none
-  }
-  .log.on{display:block}
-  .log b{color:var(--acc2); font-weight:600}
-  .log .ok{color:var(--ok)} .log .err{color:var(--err)}
-  #viewer{
-    margin-top:16px; height:0; overflow:hidden; border-radius:14px; border:1px solid var(--line);
-    background:#07070c; transition:height .3s; position:relative
-  }
-  #viewer.on{height:340px}
-  #viewer .hint{
-    position:absolute; inset:auto 0 0 0; padding:7px 10px; font-size:11.5px;
-    color:var(--dim); background:linear-gradient(transparent,rgba(0,0,0,.75)); text-align:center
-  }
-  .avatar{display:flex; align-items:center; gap:12px; margin-top:16px; display:none}
-  .avatar.on{display:flex}
-  .avatar img{width:56px;height:56px;border-radius:12px;border:1px solid var(--line); background:#0d0d16; object-fit:cover}
-  .avatar .n{font-weight:700}
-  .avatar .s{color:var(--dim); font-size:12.5px}
-  .note{margin-top:22px; color:var(--dim); font-size:13px}
-  .note a{color:var(--acc2); text-decoration:none}
-  .note a:hover{text-decoration:underline}
-  h2{font-size:14px; margin:30px 0 8px; letter-spacing:.02em}
-  ul{margin:0; padding-left:20px; color:var(--dim); font-size:13.5px}
-  li{margin:5px 0}
-  code{background:#0d0d16; border:1px solid var(--line); padding:1px 6px; border-radius:6px; font-size:12.5px}
+:root{--bg:#0e1330;--panel:#161c47;--panel2:#1e2658;--line:#2d3777;--tx:#f3f4ff;--dim:#9aa3d6;--pink:#ff4d8d;--sun:#ffd23f;--err:#ff8296;--ok:#6ef0b4}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 520px at 50% -15%,#2b3a9a55,transparent 65%),var(--bg);color:var(--tx);font:15px/1.5 Rubik,system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:44px 20px 70px}
+h1{margin:0;font-size:clamp(46px,10vw,84px);font-weight:800;letter-spacing:-.045em;line-height:.95}
+h1 span{color:var(--pink)}
+.tag{margin:12px 0 28px;color:var(--dim);font-size:17px;max-width:520px}
+form{display:grid;grid-template-columns:1fr auto;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;outline:none}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:700}
+#go{background:var(--sun);color:#1b1500;padding:0 26px;box-shadow:0 4px 0 #b88f00;transition:transform .08s,box-shadow .08s}
+#go:active{transform:translateY(3px);box-shadow:0 1px 0 #b88f00}
+#go:disabled{opacity:.6;cursor:wait}
+.adv{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px;padding:2px 6px 0}
+.adv select{padding:6px 10px;font-size:13px}
+#log{margin:18px 2px 0;display:grid;gap:4px;font-size:14px;color:var(--dim)}
+#log div:last-child{color:var(--tx)}
+#log .err{color:var(--err)}#log .ok{color:var(--ok)}
+#res{display:none;margin-top:26px;grid-template-columns:1.15fr .85fr;gap:18px}
+#res.on{display:grid}
+@media(max-width:720px){#res.on{grid-template-columns:1fr}form{grid-template-columns:1fr}#go{padding:14px}}
+.stage{position:relative;min-height:440px;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(ellipse 60% 45% at 50% 92%,#ffffff2e,transparent 70%),radial-gradient(ellipse 70% 70% at 50% 40%,#2a3790,#121850 75%)}
+.stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.stage small{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#c9cffa;font-size:12px;pointer-events:none}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.who{display:flex;gap:14px;align-items:center}
+.who img{width:64px;height:64px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.who b{display:block;font-size:20px;letter-spacing:-.02em}
+.who span{color:var(--dim);font-size:13px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+dt{color:var(--dim)}dd{margin:0;text-align:right}
+.dl{display:grid;gap:8px;margin-top:auto}
+.dl button{padding:14px;background:var(--pink);color:#fff;box-shadow:0 4px 0 #b02a5c;font-size:16px}
+.dl button:active{transform:translateY(3px);box-shadow:0 1px 0 #b02a5c}
+.dl .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dl .two button{background:var(--panel2);color:var(--tx);box-shadow:none;border:1px solid var(--line);padding:11px;font-size:14px}
+.dl .two button:hover{border-color:var(--pink)}
+.help{margin-top:34px;color:var(--dim);font-size:13.5px;max-width:640px}
+.help p{margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="logo">R</div>
-    <div>
-      <h1>Roblox Character Downloader</h1>
-      <p>Download the 3D model (OBJ + textures) of any Roblox player</p>
-    </div>
-  </header>
+  <h1>Zay<span>Bloz</span></h1>
+  <p class="tag">Type a Roblox username or user ID and get that avatar as a 3D model you can open in Blender or Roblox Studio.</p>
 
-  <div class="card">
-    <form id="form" autocomplete="off">
-      <div class="row">
-        <div class="field">
-          <label for="q">Username or User ID</label>
-          <input id="q" type="text" placeholder="e.g. Builderman or 156" spellcheck="false" />
-        </div>
-        <div class="field" style="flex:0 1 200px">
-          <label for="size">Resolution</label>
-          <select id="size">
-            <option value="420x420">420 × 420</option>
-            <option value="720x720">720 × 720 (slow)</option>
-          </select>
-        </div>
-      </div>
+  <form id="form" autocomplete="off">
+    <input id="q" type="text" placeholder="Username or user ID, like Builderman or 156" spellcheck="false" aria-label="Roblox username or user ID">
+    <button id="go" type="submit">Get model</button>
+    <label class="adv">Network route
+      <select id="route">
+        <option value="auto">Automatic</option>
+        <option value="roproxy">RoProxy</option>
+        <option value="corsproxy">corsproxy.io</option>
+        <option value="allorigins">allorigins.win</option>
+        <option value="codetabs">codetabs.com</option>
+      </select>
+    </label>
+  </form>
 
-      <div class="grid2">
-        <div>
-          <label for="proxy">Network route</label>
-          <select id="proxy">
-            <option value="auto">Auto (try proxies in order)</option>
-            <option value="corsproxy">corsproxy.io</option>
-            <option value="allorigins">allorigins.win</option>
-            <option value="codetabs">codetabs.com</option>
-            <option value="direct">Direct (no proxy)</option>
-          </select>
-        </div>
-        <div style="display:flex; align-items:flex-end; gap:10px">
-          <button class="btn primary" id="go" type="submit" style="flex:1">Download model</button>
-          <button class="btn ghost" id="pv" type="button" disabled>Preview</button>
-        </div>
-      </div>
-    </form>
+  <div id="log" aria-live="polite"></div>
 
-    <div class="avatar" id="who">
-      <img id="whoImg" alt="" />
-      <div>
-        <div class="n" id="whoName"></div>
-        <div class="s" id="whoSub"></div>
+  <div id="res">
+    <div class="stage" id="view"><small>Drag to rotate, scroll to zoom</small></div>
+    <div class="side">
+      <div class="who"><img id="head" alt=""><div><b id="name"></b><span id="sub"></span></div></div>
+      <dl id="stats"></dl>
+      <div class="dl">
+        <button id="zip">Download everything (.zip)</button>
+        <div class="two"><button id="objb">OBJ only</button><button id="mtlb">MTL only</button></div>
       </div>
     </div>
-
-    <div id="viewer"><div class="hint">Drag to orbit · scroll to zoom</div></div>
-    <div class="log" id="log"></div>
   </div>
 
-  <div class="note">
-    Built as a static clone of <a href="https://tools.nicolinoo.eu/tools/roblox/character-downloader" target="_blank" rel="noopener">nicolinoo's Character Downloader</a>.
-    It uses Roblox's public avatar 3D endpoint and needs a proxy because Roblox sends no CORS headers.
+  <div class="help">
+    <p>The zip holds the OBJ, the MTL and the PNG textures, already linked together. Import the OBJ and keep the files in one folder so the textures load. The model has no rig.</p>
+    <p>If a route fails, pick another one in the menu. Free proxies are sometimes busy. Accounts that are banned or have no avatar render can't be exported.</p>
   </div>
-
-  <h2>How it works</h2>
-  <ul>
-    <li>Username is resolved to a user ID via Roblox's users API.</li>
-    <li>The official <code>avatar-3d</code> thumbnail job is polled until Roblox finishes rendering the character.</li>
-    <li>The OBJ, MTL and texture files are fetched and packaged into a <code>.zip</code>.</li>
-    <li>Open the OBJ in Blender, Roblox Studio, or any 3D viewer. Rigging is not included.</li>
-  </ul>
-
-  <h2>Notes</h2>
-  <ul>
-    <li>Private/inactive accounts, banned users, and some avatar states won't render.</li>
-    <li>Free public proxies can be rate-limited or temporarily down — switch route or self-host your own.</li>
-    <li>Everything runs in the browser; nothing is uploaded or stored anywhere.</li>
-  </ul>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
-  const form = $('#form'), qEl = $('#q'), sizeEl = $('#size'), proxyEl = $('#proxy');
-  const goBtn = $('#go'), pvBtn = $('#pv'), logEl = $('#log');
-  const who = $('#who'), whoImg = $('#whoImg'), whoName = $('#whoName'), whoSub = $('#whoSub');
-  const viewerEl = $('#viewer');
+  const E = {q:$('#q'), route:$('#route'), go:$('#go'), log:$('#log'), res:$('#res'), view:$('#view'),
+             head:$('#head'), name:$('#name'), sub:$('#sub'), stats:$('#stats')};
+  let cur = null, busy = false;
 
-  const PROXIES = {
-    corsproxy: u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
-    allorigins: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-    codetabs: u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u),
-    direct: u => u
-  };
-  const ORDER = ['corsproxy', 'allorigins', 'codetabs'];
-
-  let busy = false, current = null, renderer = null, scene = null, camera = null, controls = null, lastProxy = null;
-
+  /* ---------- logging ---------- */
   const log = (msg, cls = '') => {
-    logEl.classList.add('on');
-    const t = new Date().toLocaleTimeString();
-    logEl.insertAdjacentHTML('beforeend', `<div class="${cls}"><b>${t}</b> ${msg}</div>`);
-    logEl.scrollTop = logEl.scrollHeight;
+    const d = document.createElement('div'); d.textContent = msg; if (cls) d.className = cls;
+    E.log.appendChild(d);
   };
-  const clearLog = () => { logEl.innerHTML = ''; logEl.classList.remove('on'); };
-  const sanitize = s => (s || 'character').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 40);
 
-  function routeOrder() {
-    const m = proxyEl.value;
-    if (m === 'auto') return ORDER;
-    return [m];
-  }
+  /* ---------- networking ---------- */
+  // Roblox APIs send no CORS headers for other sites, so they go through a relay.
+  // rbxcdn.com (the model files) allows cross-origin reads directly.
+  const R = {
+    roproxy:   u => u.replace(/^(https:\/\/[a-z0-9-]+)\.roblox\.com/, '$1.roproxy.com'),
+    corsproxy: u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
+    allorigins:u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+    codetabs:  u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u),
+    direct:    u => u
+  };
 
-  async function rawFetch(url, opts) {
-    let lastErr;
-    for (const id of routeOrder()) {
+  async function get(url, kind = 'json', opts = {}) {
+    const cdn = /rbxcdn\.com/.test(url), post = opts.method === 'POST', pick = E.route.value;
+    let order = pick === 'auto'
+      ? (cdn ? ['direct','corsproxy','allorigins'] : ['roproxy','corsproxy','allorigins','codetabs'])
+      : (cdn ? ['direct', pick] : [pick]);
+    if (post) { order = order.filter(x => x === 'direct' || x === 'roproxy' || x === 'corsproxy'); if (!order.length) order = ['roproxy','corsproxy']; }
+    let err;
+    for (const id of order) {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
       try {
-        const res = await fetch(PROXIES[id](url), opts);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        lastProxy = id;
-        return res;
-      } catch (e) { lastErr = e; }
+        const r = await fetch(R[id](url), { ...opts, signal: c.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (kind === 'bytes') return new Uint8Array(await r.arrayBuffer());
+        const txt = await r.text();
+        return kind === 'json' ? JSON.parse(txt) : txt;
+      } catch (e) { err = e; } finally { clearTimeout(t); }
     }
-    throw lastErr || new Error('all routes failed');
+    throw new Error('Could not reach Roblox (' + (err && err.message || 'network error') + '). Try another route.');
   }
 
-  async function getJSON(url, opts) {
-    const res = await rawFetch(url, opts);
-    const text = await res.text();
-    try { return JSON.parse(text); }
-    catch { throw new Error('Route returned non-JSON (proxy blocked or rate-limited)'); }
-  }
+  // Roblox CDN host for a file hash
+  const hashUrl = h => { let i = 31; for (let k = 0; k < 32; k++) i ^= h.charCodeAt(k); return `https://t${i % 8}.rbxcdn.com/${h}`; };
 
-  async function getBytes(url) {
-    const res = await rawFetch(url);
-    return new Uint8Array(await res.arrayBuffer());
-  }
-
-  async function resolveUser(query) {
-    const q = query.trim();
-    if (/^\d{1,12}$/.test(q)) return { id: Number(q), name: 'user_' + q };
-
-    const body = JSON.stringify({ usernames: [q], excludeBannedUsers: false });
-    try {
-      const data = await getJSON('https://users.roblox.com/v1/usernames/users', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body
+  /* ---------- Roblox lookups ---------- */
+  async function resolveUser(q) {
+    let id;
+    if (/^\d{1,12}$/.test(q)) id = Number(q);
+    else {
+      const d = await get('https://users.roblox.com/v1/usernames/users', 'json', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({usernames: [q], excludeBannedUsers: false})
       });
-      const hit = data && data.data && data.data[0];
-      if (hit && hit.id) return { id: hit.id, name: hit.name || q };
-    } catch (e) { log('Username POST failed, trying legacy lookup…'); }
-
-    const legacy = await getJSON('https://api.roblox.com/users/get-by-username?username=' + encodeURIComponent(q));
-    if (legacy && (legacy.Id || legacy.id)) return { id: legacy.Id || legacy.id, name: legacy.Username || q };
-
-    throw new Error('User "' + q + '" not found');
+      const h = d.data && d.data[0];
+      if (!h) throw new Error('No Roblox user named "' + q + '". Check the spelling.');
+      id = h.id;
+    }
+    let info = {};
+    try { info = await get('https://users.roblox.com/v1/users/' + id); } catch {}
+    if (info.errors) throw new Error('No Roblox user with ID ' + id + '.');
+    return { id, name: info.name || (/^\d+$/.test(q) ? 'user_' + id : q), display: info.displayName || info.name || q };
   }
 
-  async function requestModel(userId, size) {
-    const url = `https://thumbnails.roblox.com/v1/users/avatar-3d?userIds=${userId}&size=${size}&format=Obj&isCircular=false`;
+  async function renderJob(id) {
     for (let i = 0; i < 30; i++) {
-      const data = await getJSON(url);
-      const job = data && data.data && data.data[0];
-      if (!job) throw new Error('No avatar job returned');
-      if (job.state === 'Completed') return job;
-      if (job.state === 'Blocked' || job.state === 'Error') throw new Error('Roblox could not render this avatar (' + job.state + ')');
-      await new Promise(r => setTimeout(r, 2000));
+      const d = await get(`https://thumbnails.roblox.com/v1/users/avatar-3d?userId=${id}&_=${Date.now()}`);
+      const j = (d.data && d.data[0]) || d;
+      if (j.state === 'Completed' && j.imageUrl) return j;
+      if (j.state === 'Error' || j.state === 'Blocked') throw new Error('Roblox could not build a 3D model for this avatar (' + j.state + ').');
+      if (i === 1) log('Roblox is building the model, this can take a few seconds…');
+      await new Promise(r => setTimeout(r, 1500));
     }
-    throw new Error('Timed out waiting for Roblox to render the avatar');
+    throw new Error('Roblox took too long to build the model. Try again in a minute.');
   }
 
-  function showUser(user, thumbUrl) {
-    who.classList.add('on');
-    whoImg.src = thumbUrl || '';
-    whoName.textContent = user.name;
-    whoSub.textContent = 'User ID ' + user.id;
-  }
-
-  async function handleDownload(e) {
-    e.preventDefault();
-    if (busy) return;
-    const query = qEl.value.trim();
-    if (!query) { qEl.focus(); return; }
-
-    busy = true; goBtn.disabled = true; pvBtn.disabled = true;
-    clearLog();
+  /* ---------- main flow ---------- */
+  async function run(ev) {
+    ev.preventDefault();
+    const q = E.q.value.trim();
+    if (busy || !q) { E.q.focus(); return; }
+    busy = true; E.go.disabled = true; E.go.textContent = 'Working…';
+    E.log.innerHTML = ''; E.res.classList.remove('on');
     try {
-      log('Resolving <b>' + query.replace(/[<>&]/g, '') + '</b>…');
-      const user = await resolveUser(query);
-      log('Found <b>' + user.name + '</b> (ID ' + user.id + ')', 'ok');
+      log('Looking up ' + q + '…');
+      const user = await resolveUser(q);
+      log('Found ' + user.name + ' (ID ' + user.id + ')', 'ok');
 
-      const thumb = 'https://www.roblox.com/headshot-thumbnail/image?userId=' + user.id + '&width=150&height=150&format=png';
-      showUser(user, thumb);
+      get(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`)
+        .then(d => { E.head.src = d.data[0].imageUrl; }).catch(() => { E.head.removeAttribute('src'); });
 
-      log('Requesting 3D avatar render…');
-      const job = await requestModel(user.id, sizeEl.value);
-      log('Render complete, fetching files…', 'ok');
+      const job = await renderJob(user.id);
+      log('Downloading model files…');
+      const meta = await get(job.imageUrl);
+      if (!meta.obj) throw new Error('Roblox returned an empty model.');
+      const hashes = meta.textures || [];
+      const [obj, mtl, ...tex] = await Promise.all([
+        get(hashUrl(meta.obj), 'text'),
+        get(hashUrl(meta.mtl), 'text'),
+        ...hashes.map(h => get(hashUrl(h), 'bytes'))
+      ]);
 
-      const base = sanitize(user.name + '_' + user.id);
-      const obj = await getBytes(job.obj);
-      log('OBJ: ' + obj.length.toLocaleString() + ' bytes');
+      // Make the files point at each other with friendly names
+      const base = (user.name + '_' + user.id).replace(/[^\w.-]+/g, '_');
+      let mtlFixed = mtl;
+      hashes.forEach(h => { mtlFixed = mtlFixed.split(h).join(h + '.png'); });
+      const objFixed = /^mtllib /m.test(obj) ? obj.replace(/^mtllib .*/m, 'mtllib ' + base + '.mtl') : 'mtllib ' + base + '.mtl\n' + obj;
+      const textures = hashes.map((h, i) => ({ name: h + '.png', bytes: tex[i] }));
 
-      // Some responses hand back a ready-made zip
-      const isZip = obj[0] === 0x50 && obj[1] === 0x4b;
-      let blob, filename;
-
-      if (isZip) {
-        blob = new Blob([obj], { type: 'application/zip' });
-        filename = base + '.zip';
-        log('Archive received directly.');
-      } else {
-        const zip = new JSZip();
-        zip.file(base + '.obj', obj);
-
-        if (job.mtl) {
-          try {
-            const mtl = await getBytes(job.mtl);
-            zip.file(base + '.mtl', mtl);
-            log('MTL: ' + mtl.length.toLocaleString() + ' bytes');
-          } catch { log('MTL unavailable', 'err'); }
-        }
-        if (job.texture) {
-          try {
-            const tex = await getBytes(job.texture);
-            zip.file('Texture.png', tex);
-            log('Texture: ' + tex.length.toLocaleString() + ' bytes');
-          } catch { log('Texture unavailable', 'err'); }
-        }
-
-        zip.file('README.txt',
-          'Roblox character model\n' +
-          'User: ' + user.name + '\nUser ID: ' + user.id + '\n' +
-          'Source: https://www.roblox.com/users/' + user.id + '/profile\n' +
-          'Retrieved: ' + new Date().toISOString() + '\n\n' +
-          'Import the .obj into Blender or Roblox Studio. No rigging included.\n');
-
-        blob = await zip.generateAsync({ type: 'blob' });
-        filename = base + '.zip';
-      }
-
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-
-      current = { user, job };
-      pvBtn.disabled = false;
-      log('Done → ' + filename, 'ok');
-    } catch (err) {
-      log('Failed: ' + err.message, 'err');
+      cur = { user, base, obj: objFixed, mtl: mtlFixed, textures };
+      showResult();
+      log('Ready. Drag the model to look around.', 'ok');
+    } catch (e) {
+      log(e.message, 'err');
     } finally {
-      busy = false; goBtn.disabled = false;
+      busy = false; E.go.disabled = false; E.go.textContent = 'Get model';
     }
+  }
+
+  function showResult() {
+    const { user, obj, textures } = cur;
+    E.name.textContent = user.name;
+    E.sub.textContent = (user.display !== user.name ? user.display + ' · ' : '') + 'ID ' + user.id;
+    const kb = n => (n / 1024).toFixed(0) + ' KB';
+    const texBytes = textures.reduce((a, t) => a + t.bytes.length, 0);
+    E.stats.innerHTML = '';
+    [['Mesh', kb(obj.length)], ['Textures', textures.length + ' files, ' + kb(texBytes)],
+     ['Vertices', (obj.match(/^v /gm) || []).length.toLocaleString()]].forEach(([k, v]) => {
+      const dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = k; dd.textContent = v; E.stats.append(dt, dd);
+    });
+    E.res.classList.add('on');
+    requestAnimationFrame(() => { preview(); E.res.scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+  }
+
+  /* ---------- downloads ---------- */
+  const save = (blob, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+  $('#zip').onclick = async () => {
+    if (!cur) return;
+    const z = new JSZip();
+    z.file(cur.base + '.obj', cur.obj); z.file(cur.base + '.mtl', cur.mtl);
+    cur.textures.forEach(t => z.file(t.name, t.bytes));
+    z.file('README.txt', 'ZayBloz export\nUser: ' + cur.user.name + ' (' + cur.user.id + ')\nOpen the .obj in Blender or Roblox Studio. Keep all files in one folder.\n');
+    save(await z.generateAsync({type: 'blob'}), cur.base + '.zip');
+  };
+  $('#objb').onclick = () => cur && save(new Blob([cur.obj], {type: 'text/plain'}), cur.base + '.obj');
+  $('#mtlb').onclick = () => cur && save(new Blob([cur.mtl], {type: 'text/plain'}), cur.base + '.mtl');
+
+  /* ---------- 3D preview ---------- */
+  let renderer, scene, camera, controls, model, blobs = [];
+  function init() {
+    renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    E.view.prepend(renderer.domElement);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 0.6, 11);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x4455aa, 1.6));
+    const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(4, 8, 8); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xff4d8d, 1.2); rim.position.set(-6, 3, -6); scene.add(rim);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 2.2; controls.enablePan = false;
+    controls.addEventListener('start', () => controls.autoRotate = false);
+    new ResizeObserver(() => {
+      const w = E.view.clientWidth, h = E.view.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }).observe(E.view);
+    (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
   }
 
   function preview() {
-    if (!current) return;
-    const { job } = current;
-    if (!job || !job.obj) return;
-
-    viewerEl.classList.add('on');
-    if (!renderer) {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      renderer.setSize(viewerEl.clientWidth, viewerEl.clientHeight);
-      viewerEl.appendChild(renderer.domElement);
-
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(40, viewerEl.clientWidth / viewerEl.clientHeight, 0.1, 5000);
-      camera.position.set(0, 0, 12);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 2.2));
-      const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(4, 8, 8); scene.add(key);
-      const rim = new THREE.DirectionalLight(0x8b5cf6, 1.4); rim.position.set(-6, 2, -6); scene.add(rim);
-
-      controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-
-      const onResize = () => {
-        if (!renderer) return;
-        renderer.setSize(viewerEl.clientWidth, viewerEl.clientHeight);
-        camera.aspect = viewerEl.clientWidth / viewerEl.clientHeight;
-        camera.updateProjectionMatrix();
-      };
-      addEventListener('resize', onResize);
-
-      (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
-    }
-
-    const proxy = PROXIES[lastProxy] || PROXIES.corsproxy;
-    const objUrl = proxy(job.obj);
-    const mtlUrl = job.mtl ? proxy(job.mtl) : null;
-
-    const place = (root) => {
-      const box = new THREE.Box3().setFromObject(root);
-      const size = box.getSize(new THREE.Vector3()).length() || 1;
-      const center = box.getCenter(new THREE.Vector3());
-      root.position.sub(center);
-      const s = 8 / size;
-      root.scale.setScalar(s);
-      camera.position.set(0, 0.5, 12);
-      controls.target.set(0, 0, 0);
-      scene.add(root);
-    };
-
-    const loadObj = (materials) => {
-      new THREE.OBJLoader()
-        .setMaterials(materials)
-        .load(objUrl, obj => place(obj), undefined, () => log('Preview failed (proxy blocked the OBJ)', 'err'));
-    };
-
-    if (mtlUrl) {
-      new THREE.MTLLoader().load(mtlUrl,
-        mats => { mats.preload(); loadObj(mats); },
-        undefined,
-        () => loadObj(null));
-    } else {
-      loadObj(null);
-    }
+    if (!renderer) init();
+    if (model) { scene.remove(model); model = null; }
+    blobs.forEach(URL.revokeObjectURL); blobs = [];
+    const map = {};
+    cur.textures.forEach(t => { const u = URL.createObjectURL(new Blob([t.bytes], {type: 'image/png'})); blobs.push(u); map[t.name] = u; });
+    const mgr = new THREE.LoadingManager();
+    mgr.setURLModifier(u => map[u.split('/').pop()] || u);
+    try {
+      const mats = new THREE.MTLLoader(mgr).setMaterialOptions({side: THREE.DoubleSide}).parse(cur.mtl, '');
+      mats.preload();
+      const root = new THREE.OBJLoader(mgr).setMaterials(mats).parse(cur.obj);
+      root.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.encoding = THREE.sRGBEncoding; }); });
+      const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+      root.position.sub(c);
+      model = new THREE.Group(); model.add(root); model.scale.setScalar(5.2 / (size.y || 1));
+      scene.add(model);
+      controls.target.set(0, 0, 0); controls.autoRotate = true;
+    } catch (e) { log('Preview failed, but the download still works.', 'err'); }
   }
 
-  form.addEventListener('submit', handleDownload);
-  pvBtn.addEventListener('click', preview);
-  qEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleDownload(e); } });
+  $('#form').addEventListener('submit', run);
 })();
 </script>
 </body>
