@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZayBloz – Roblox character downloader</title>
+<meta name="theme-color" content="#0e1330">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZayBloz">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +52,18 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
 .dl .two button:hover{border-color:var(--pink)}
 .help{margin-top:34px;color:var(--dim);font-size:13.5px;max-width:640px}
 .help p{margin:6px 0}
+.adv{flex-wrap:wrap}.adv input{padding:6px 10px;font-size:13px;flex:1;min-width:200px}
+details{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13.5px;color:var(--dim)}
+summary{cursor:pointer;color:var(--tx);font-weight:500}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--tx);max-height:220px;overflow:auto}
+.cp{background:var(--panel2);color:var(--tx);padding:8px 14px;border:1px solid var(--line)}
+#a2hs{position:fixed;inset:0;display:none;place-items:center;background:#05081ccc;padding:20px;z-index:9}
+#a2hs.on{display:grid}
+#a2hs .m{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;max-width:360px;text-align:center}
+#a2hs h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}
+#a2hs p{margin:0 0 18px;color:var(--dim)}
+#a2hs .b{display:flex;gap:10px}#a2hs .b button{flex:1;padding:13px}
+#a2ok{background:var(--sun);color:#1b1500}#a2no{background:var(--panel2);color:var(--tx)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -62,12 +78,18 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
     <label class="adv">Network route
       <select id="route">
         <option value="auto">Automatic</option>
+        <option value="local">This site (Vercel)</option>
+        <option value="custom">My own relay</option>
         <option value="roproxy">RoProxy</option>
+        <option value="rotunnel">RoTunnel</option>
         <option value="corsproxy">corsproxy.io</option>
         <option value="allorigins">allorigins.win</option>
+        <option value="corslol">cors.lol</option>
+        <option value="thingproxy">thingproxy</option>
         <option value="codetabs">codetabs.com</option>
       </select>
     </label>
+    <label class="adv">My relay <input id="relay" type="text" placeholder="Optional: https://zaybloz.yourname.workers.dev" spellcheck="false"></label>
   </form>
 
   <div id="log" aria-live="polite"></div>
@@ -84,11 +106,35 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
     </div>
   </div>
 
+  <details>
+    <summary>Not hosted on Vercel? Use your own relay</summary>
+    <p>Public relays are often blocked or busy. A Cloudflare Worker is free and works reliably. Sign in at dash.cloudflare.com, open Workers &amp; Pages, create a Worker, paste this code, deploy, then paste the worker's address into "My relay" above.</p>
+    <pre id="wk">export default {
+  async fetch(req) {
+    const cors = {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'*'};
+    if (req.method === 'OPTIONS') return new Response(null, {headers: cors});
+    const t = new URL(req.url).searchParams.get('url');
+    if (!t || !/^https:\/\/([a-z0-9-]+\.)?(roblox\.com|rbxcdn\.com)\//.test(t)) return new Response('bad url', {status: 400, headers: cors});
+    const r = await fetch(t, {method: req.method, headers: {'Content-Type': 'application/json'}, body: req.method === 'POST' ? await req.text() : undefined});
+    const h = new Headers(r.headers);
+    for (const k in cors) h.set(k, cors[k]);
+    return new Response(r.body, {status: r.status, headers: h});
+  }
+}</pre>
+    <button class="cp" id="cpw" type="button">Copy code</button>
+  </details>
+
   <div class="help">
     <p>The zip holds the OBJ, the MTL and the PNG textures, already linked together. Import the OBJ and keep the files in one folder so the textures load. The model has no rig.</p>
     <p>If a route fails, pick another one in the menu. Free proxies are sometimes busy. Accounts that are banned or have no avatar render can't be exported.</p>
   </div>
 </div>
+
+<div id="a2hs" role="dialog" aria-modal="true" aria-labelledby="a2t"><div class="m">
+  <h2 id="a2t">Add ZayBloz to your Home Screen</h2>
+  <p id="a2h">Recommended: add it to your Home Screen for easy access.</p>
+  <div class="b"><button id="a2no" type="button">Nope, sorry</button><button id="a2ok" type="button">Ok</button></div>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -99,7 +145,7 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
 (() => {
   const $ = s => document.querySelector(s);
   const E = {q:$('#q'), route:$('#route'), go:$('#go'), log:$('#log'), res:$('#res'), view:$('#view'),
-             head:$('#head'), name:$('#name'), sub:$('#sub'), stats:$('#stats')};
+             head:$('#head'), relay:$('#relay'), name:$('#name'), sub:$('#sub'), stats:$('#stats')};
   let cur = null, busy = false;
 
   /* ---------- logging ---------- */
@@ -112,20 +158,29 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
   // Roblox APIs send no CORS headers for other sites, so they go through a relay.
   // rbxcdn.com (the model files) allows cross-origin reads directly.
   const R = {
+    rotunnel:  u => u.replace(/^(https:\/\/[a-z0-9-]+)\.roblox\.com/, '$1.rotunnel.com'),
+    local:     u => '/api/proxy?url=' + encodeURIComponent(u),
     roproxy:   u => u.replace(/^(https:\/\/[a-z0-9-]+)\.roblox\.com/, '$1.roproxy.com'),
     corsproxy: u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
     allorigins:u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+    thingproxy:u => 'https://thingproxy.freeboard.io/fetch/' + u,
+    corslol:   u => 'https://api.cors.lol/?url=' + encodeURIComponent(u),
     codetabs:  u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u),
     direct:    u => u
   };
 
   async function get(url, kind = 'json', opts = {}) {
     const cdn = /rbxcdn\.com/.test(url), post = opts.method === 'POST', pick = E.route.value;
+    const relay = E.relay.value.trim().replace(/\/+$/, '');
+    R.custom = u => relay + '/?url=' + encodeURIComponent(u);
+    if (pick === 'custom' && !relay) throw new Error('Paste your relay address in the "My relay" box first.');
+    const web = /^https?:$/.test(location.protocol);
+    const mine = [...(web ? ['local'] : []), ...(relay ? ['custom'] : [])];
     let order = pick === 'auto'
-      ? (cdn ? ['direct','corsproxy','allorigins'] : ['roproxy','corsproxy','allorigins','codetabs'])
+      ? (cdn ? ['direct', ...mine, 'corsproxy', 'allorigins'] : [...mine, 'roproxy', 'rotunnel', 'corsproxy', 'allorigins', 'corslol', 'thingproxy', 'codetabs'])
       : (cdn ? ['direct', pick] : [pick]);
-    if (post) { order = order.filter(x => x === 'direct' || x === 'roproxy' || x === 'corsproxy'); if (!order.length) order = ['roproxy','corsproxy']; }
-    let err;
+    if (post) { order = order.filter(x => ['direct','local','custom','roproxy','rotunnel','corsproxy','corslol','thingproxy'].includes(x)); if (!order.length) order = ['roproxy','rotunnel','corsproxy']; }
+    const errs = [];
     for (const id of order) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
       try {
@@ -134,9 +189,9 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
         if (kind === 'bytes') return new Uint8Array(await r.arrayBuffer());
         const txt = await r.text();
         return kind === 'json' ? JSON.parse(txt) : txt;
-      } catch (e) { err = e; } finally { clearTimeout(t); }
+      } catch (e) { errs.push(id + ': ' + (e.name === 'AbortError' ? 'timed out' : e.message)); } finally { clearTimeout(t); }
     }
-    throw new Error('Could not reach Roblox (' + (err && err.message || 'network error') + '). Try another route.');
+    throw new Error('All routes failed. ' + errs.join(' | ') + '. "Failed to fetch" on every route usually means the page is open inside an app preview: open the saved file in Chrome or Safari, or use your own relay (see the box below).');
   }
 
   // Roblox CDN host for a file hash
@@ -147,11 +202,18 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
     let id;
     if (/^\d{1,12}$/.test(q)) id = Number(q);
     else {
-      const d = await get('https://users.roblox.com/v1/usernames/users', 'json', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({usernames: [q], excludeBannedUsers: false})
-      });
-      const h = d.data && d.data[0];
+      let h;
+      try {
+        const d = await get('https://users.roblox.com/v1/usernames/users', 'json', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({usernames: [q], excludeBannedUsers: false})
+        });
+        h = d.data && d.data[0];
+      } catch (e) {
+        // Some relays can't forward POST requests, so fall back to a plain search
+        const d = await get('https://users.roblox.com/v1/users/search?limit=10&keyword=' + encodeURIComponent(q));
+        h = (d.data || []).find(u => u.name.toLowerCase() === q.toLowerCase());
+      }
       if (!h) throw new Error('No Roblox user named "' + q + '". Check the spelling.');
       id = h.id;
     }
@@ -292,6 +354,25 @@ dt{color:var(--dim)}dd{margin:0;text-align:right}
       controls.target.set(0, 0, 0); controls.autoRotate = true;
     } catch (e) { log('Preview failed, but the download still works.', 'err'); }
   }
+
+  try { E.relay.value = localStorage.getItem('zb_relay') || ''; } catch {}
+  E.relay.addEventListener('input', () => { try { localStorage.setItem('zb_relay', E.relay.value); } catch {} });
+  $('#cpw').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('#wk').textContent); $('#cpw').textContent = 'Copied'; };
+
+  /* ---------- add to home screen prompt ---------- */
+  const modal = $('#a2hs'); let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+  const closeModal = () => { modal.classList.remove('on'); try { localStorage.setItem('zb_a2hs', '1'); } catch {} };
+  let seen = false; try { seen = localStorage.getItem('zb_a2hs'); } catch {}
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!standalone && !seen) setTimeout(() => modal.classList.add('on'), 1500);
+  $('#a2no').onclick = closeModal;
+  $('#a2ok').onclick = () => {
+    if (deferred) { closeModal(); deferred.prompt(); return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    $('#a2h').textContent = ios ? 'Tap the Share button, then choose Add to Home Screen.' : 'Open your browser menu (the three dots), then choose Add to Home screen.';
+    $('#a2ok').style.display = 'none'; $('#a2no').textContent = 'Done';
+  };
 
   $('#form').addEventListener('submit', run);
 })();
